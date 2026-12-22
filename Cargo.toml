@@ -1,5 +1,5 @@
 [workspace]
-members = ["pinions-macros", "examples/counter"]
+members = ["examples/counter"]
 resolver = "2"
 
 [profile.release]
@@ -13,27 +13,27 @@ lto = false
 
 [package]
 name = "pinions"
-authors = ["Pinponik <256419204+Pinponik@users.noreply.github.com>"]
 version = "0.0.0"
 edition = "2021"
 description = "A fast and easy-to-use GUI library running on microcontrolleres"
-repository = "https://github.com/Pinponik/Pinions"
+repository = "https://github.com/pinponik/pinions"
 rust-version = "1.71"
 keywords = ["gui", "ui", "graphics", "interface", "widgets"]
 categories = ["gui", "ui", "graphics", "interface", "widgets"]
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-pinions-macros = { path = "pinions-macros" }
+#pinions-macros = { path = "pinions-macros" }
 num = "0.1.43"
-vello = { version = "0.11.0", optional = true }
+vello = { version = "=0.11.0", optional = true }
 vello_cpu = { version = "0.3.0", optional = true}
 winit = { version = "0.30.13", optional = true }
-heapless = { version = "0.9.3", optional = true }
+heapless = { version = "0.9.4", optional = true }
+pollster  = { version = "1.0.3", optional = true }
 
 [features]
 default = ["std"]
 #default = ["no_std"]
-std = ["dep:winit", "dep:vello", "dep:vello_cpu"]
+std = ["dep:winit", "dep:vello", "dep:vello_cpu", "dep:pollster"]
 no_std = ["dep:heapless"]
 debug = []

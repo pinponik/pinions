@@ -1,7 +1,7 @@
 use crate::*;
 
 use vello::util::{RenderContext, RenderSurface};
-use vello::wgpu;
+use vello::wgpu::{self, Device};
 use vello::{Renderer, RendererOptions, Scene};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
@@ -46,8 +46,8 @@ impl<A: App<T, W>, const T: usize, const W: usize> ApplicationHandler for Applic
             }
             WindowEvent::RedrawRequested => {
                 for i in 0..self.ctx.windows.len() {
-                    if let Some(window) = &mut self.windows[i] {
-                        self.windows[i].as_ref().unwrap().request_redraw();
+                    if let Some(_) = &mut self.windows[i] {
+                        self.windows[i].as_ref().unwrap().window.request_redraw();
                     }
                 }
             }
@@ -57,10 +57,27 @@ impl<A: App<T, W>, const T: usize, const W: usize> ApplicationHandler for Applic
 }
 
 pub fn run<const T: usize, const W: usize, A: App<T, W>>(app: A) {
+    let (device, queue) = pollster::block_on(async {
+        let instance = wgpu::Instance::default();
+        let adapter = instance
+            .request_adapter(&wgpu::RequestAdapterOptions::default())
+            .await
+            .expect("No suitable GPU adapters found on the system!");
+        adapter
+            .request_device(&wgpu::DeviceDescriptor::default())
+            .await
+            .expect("Failed to create device")
+    });
+
+    let renderer = vello::Renderer::new(&device, RendererOptions::default())
+        .expect("Failed to create renderer");
     let mut appl = Application {
         windows: Vect::new(),
         app: app,
         ctx: Ctx::new(),
+        device: device,
+        queue: queue,
+        renderer: renderer,
     };
     appl.app.run(&mut appl.ctx);
     let event_loop = EventLoop::new().unwrap();

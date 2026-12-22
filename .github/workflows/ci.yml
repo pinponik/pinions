@@ -10,9 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: dtolnay/rust-toolchain@stable
-      - name: Cargo install cargo-hack
-        run: cargo install cargo-hack
-      - name: Cargo hack check --each-feature
-        run: cargo hack check --each-feature
-      - name: Cargo clippy
-        run: cargo clippy
+      - name: Cargo check (std)
+        run: cargo check --features std --no-default-features
+      - name: Cargo check (no_std)
+        run: cargo check --features no_std --no-default-features
+      - name: Cargo clippy (std)
+        run: cargo clippy --features std --no-default-features
+      - name: Cargo clippy (no_std)
+        run: cargo clippy --features no_std --no-default-features
