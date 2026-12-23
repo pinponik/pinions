@@ -7,6 +7,7 @@ lto = "fat"
 opt-level = 2
 panic = "abort"
 strip = true
+codegen-units = 1
 
 [profile.dev]
 lto = false
@@ -30,10 +31,15 @@ vello_cpu = { version = "0.3.0", optional = true}
 winit = { version = "0.30.13", optional = true }
 heapless = { version = "0.9.4", optional = true }
 pollster  = { version = "1.0.3", optional = true }
+embedded-graphics  = { version = "0.8.2", optional = true }
+embedded-time = { version  = "0.12.1", optional = true }
 
 [features]
 default = ["std"]
-#default = ["no_std"]
-std = ["dep:winit", "dep:vello", "dep:vello_cpu", "dep:pollster"]
-no_std = ["dep:heapless"]
+std-core = ["dep:winit", "dep:vello_cpu", "dep:pollster"]
+std = ["dep:vello", "std-core"]
+no_alloc = ["dep:heapless"]
+alloc = []
+no_std = ["no_alloc", "no_std-core"]
+no_std-core = ["dep:embedded-graphics", "dep:embedded-time"]
 debug = []

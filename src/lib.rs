@@ -3,29 +3,33 @@
 
 #![cfg_attr(feature = "no_std", no_std)]
 
-#[cfg(all(feature = "std", feature = "no_std"))]
+#[cfg(all(feature = "std-core", feature = "no_std-core"))]
 compile_error!(
-    "Feature conflict: You cannot enable both 'std' and 'no_std' features at the same time.\
+    "Feature conflict: You cannot enable both 'std-core' and 'no_std-core' features at the same time. \
                 Choose exactly one."
 );
 
-#[cfg(not(any(feature = "std", feature = "no_std")))]
+#[cfg(not(any(feature = "std-core", feature = "no_std-core")))]
 compile_error!(
-    "Feature missing: You must enable either 'std' or 'no_std' feature.\
+    "Feature missing: You must enable either 'std-core' or 'no_std-core' feature. \
                 Leaving both disabled is not allowed."
 );
-// TODO: To not make errors in GH CI for checking all features combinations.
 
-#[cfg(feature = "no_std")]
-use heapless;
+pub mod prelude;
+
+#[cfg(feature = "no_alloc")]
+extern crate heapless;
+
+#[cfg(feature = "no_std-core")]
+extern crate embedded_time;
 
 mod app_trait;
 mod ctx;
-pub mod prelude;
 mod shape;
-#[cfg(feature = "std")]
-mod std_run;
 mod windows;
+
+#[cfg(feature = "std-core")]
+mod std_run;
 
 pub use app_trait::*;
 pub use ctx::*;
@@ -33,17 +37,29 @@ pub use shape::*;
 pub use std_run::*;
 pub use windows::*;
 
+#[cfg(feature = "std-core")]
 pub use std::sync::Arc;
+
+#[cfg(feature = "std-core")]
+pub use std::time::Instant;
+
+#[cfg(feature = "no_alloc")]
+use heapless;
+
+#[cfg(feature = "no_std-core")]
+use embedded_time;
+
+#[cfg(feature = "no_std-core")]
 
 static MAX: usize = core::usize::MAX;
 
-#[cfg(not(feature = "no_std"))]
+#[cfg(feature = "std")]
 pub type Vect<T, const N: usize> = Vec<T>;
 
 #[cfg(feature = "no_std")]
 pub type Vect<T, const N: usize> = heapless::Vec<T, N>;
 
-#[cfg(not(feature = "no_std"))]
+#[cfg(feature = "std")]
 pub type Str<const N: usize> = String;
 
 #[cfg(feature = "no_std")]
@@ -70,6 +86,8 @@ pub struct Color {
 
 pub enum Flow {
     Wait,
+    // TODO: Add a way to wait until a specific time
+    //WaitUntil(Instant),
     Poll,
 }
 
