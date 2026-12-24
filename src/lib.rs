@@ -15,13 +15,25 @@ compile_error!(
                 Leaving both disabled is not allowed."
 );
 
+#[cfg(all(feature = "alloc", feature = "no_alloc"))]
+compile_error!(
+    "Feature conflict: You cannot enable both 'alloc' and 'no_alloc' features at the same time. \
+                Choose exactly one."
+);
+
+#[cfg(not(any(feature = "alloc", feature = "no_alloc")))]
+compile_error!(
+    "Feature missing: You must enable either 'alloc' or 'no_alloc' feature. \
+                Leaving both disabled is not allowed."
+);
+
 pub mod prelude;
 
 #[cfg(feature = "no_alloc")]
-extern crate heapless;
+pub use heapless;
 
 #[cfg(feature = "no_std-core")]
-extern crate embedded_time;
+pub use embedded_time;
 
 mod app_trait;
 mod ctx;
@@ -31,10 +43,12 @@ mod windows;
 #[cfg(feature = "std-core")]
 mod std_run;
 
+#[cfg(feature = "std-core")]
+pub use std_run::*;
+
 pub use app_trait::*;
 pub use ctx::*;
 pub use shape::*;
-pub use std_run::*;
 pub use windows::*;
 
 #[cfg(feature = "std-core")]
@@ -43,15 +57,8 @@ pub use std::sync::Arc;
 #[cfg(feature = "std-core")]
 pub use std::time::Instant;
 
-#[cfg(feature = "no_alloc")]
-use heapless;
-
 #[cfg(feature = "no_std-core")]
-use embedded_time;
-
-#[cfg(feature = "no_std-core")]
-
-static MAX: usize = core::usize::MAX;
+pub use embedded_time::Instant;
 
 #[cfg(feature = "std")]
 pub type Vect<T, const N: usize> = Vec<T>;

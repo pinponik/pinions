@@ -35,7 +35,7 @@ embedded-graphics  = { version = "0.8.2", optional = true }
 embedded-time = { version  = "0.12.1", optional = true }
 
 [features]
-default = ["std"]
+default = ["std", "alloc"]
 std-core = ["dep:winit", "dep:vello_cpu", "dep:pollster"]
 std = ["dep:vello", "std-core"]
 no_alloc = ["dep:heapless"]
